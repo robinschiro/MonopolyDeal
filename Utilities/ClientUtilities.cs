@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Linq;
 using GameObjects;
 using System.Windows;
 using System.Media;
@@ -341,7 +340,7 @@ namespace Utilities
 
         public static bool DetermineIfPlayerHasWon( Player player )
         {
-            int numberOfMonopolies = player.CardsInPlay.Count(cardList => IsCardListMonopoly(cardList));
+            int numberOfMonopolies = FindMonopolies(player).Count;
             return numberOfMonopolies >= NumberMonopoliesRequiredToWin;
         }
 
