@@ -2016,7 +2016,7 @@ namespace GameClient
 
                     this.LastTheftRequest = new ActionData.TheftRequest(this.Player.Name, propertyTheftWindow.Victim.Name, stealCard.ActionID, propertyTheftWindow.PropertyToGive, propertyTheftWindow.PropertiesToTake);
                     ServerUtilities.SendMessage(Client, Datatype.RequestTheft, this.LastTheftRequest);
-                    this.SendPlaySoundRequestForCard(stealCard);
+                    this.SendPlaySoundRequest(stealCard.CardSoundUriPath);
                     switch ( theftType )
                     {
                         case TheftType.Dealbreaker:
@@ -2194,7 +2194,7 @@ namespace GameClient
 
             this.LastRentRequest = new ActionData.RentRequest(this.Player.Name, rentees, amountToCollect);
             ServerUtilities.SendMessage(Client, Datatype.RequestRent, this.LastRentRequest);
-            this.SendPlaySoundRequestForCard(rentCard);
+            this.SendPlaySoundRequest(rentCard.CardSoundUriPath);
 
             // Display a messagebox informing the renter that he cannot do anything until all rentees have paid their rent.
             WaitMessage = new MessageDialog(this, ClientResourceList.PleaseWaitWindowTitle, "Waiting for rentees to pay rent...");
@@ -2204,14 +2204,29 @@ namespace GameClient
         }
 
         // The Just Say No is a special card; it is played in several places and thus deserves its own method.
-        private void PlayJustSayNo( Card justSayNoCard )
+        private void PlayJustSayNo( Card justSayNoCard, int justSayNoCount )
         {
             // Remove the Just Say No from the victim's hand and add it to the discard pile.
             DiscardCard(justSayNoCard);
 
             // Update the server with the current version of this player.
             ServerUtilities.SendMessage(Client, Datatype.UpdatePlayer, this.Player);
-            this.SendPlaySoundRequestForCard(justSayNoCard);
+
+            // Get uri path for Just Say No sound effect depending on how many have been played for this action.
+            string justSayNoSoundUriPath = justSayNoCard.CardSoundUriPath;
+            switch ( justSayNoCount )
+            {
+                case 2:
+                    justSayNoSoundUriPath = ClientResourceList.UriPathJustSayNoCounter;
+                    break;
+                case 3:
+                    justSayNoSoundUriPath = ClientResourceList.UriPathJustSayNoCounterCounter;
+                    break;
+                default:
+                    break;
+            }
+
+            this.SendPlaySoundRequest(justSayNoSoundUriPath);
             this.GameEventLog.PublishJustSayNoEvent(this.Player);
         }
 
@@ -2222,11 +2237,11 @@ namespace GameClient
             string renterName = rentRequest.RenterName;
             List<Card> payment = new List<Card>();
             bool acceptedDeal = true;
-
+            int justSayNoCount = rentRequest.JustSayNoCount;
 
             if ( this.Player.SumOfAssets > 0 )
             {
-                ClientUtilities.PlaySound(ClientResourceList.UriPathActionDing);
+                PlayActionDing(justSayNoCount);
                 RentWindow rentWindow = new RentWindow(this, this.Player, renterName, rentRequest.RentAmount);
 
                 // Proceed only if the rentee accepted the deal.
@@ -2288,14 +2303,15 @@ namespace GameClient
                     if ( null != justSayNo )
                     {
                         acceptedDeal = false;
-                        PlayJustSayNo(justSayNo);
+                        justSayNoCount++;
+                        PlayJustSayNo(justSayNo, justSayNoCount);
                     }
                 }
             }
 
             // Send the updated rentee to the server and a RentResponse to the renter.
             ServerUtilities.SendMessage(Client, Datatype.UpdatePlayer, this.Player);
-            ServerUtilities.SendMessage(Client, Datatype.GiveRent, new ActionData.RentResponse(renterName, this.Player.Name, payment, acceptedDeal));
+            ServerUtilities.SendMessage(Client, Datatype.GiveRent, new ActionData.RentResponse(renterName, this.Player.Name, payment, acceptedDeal, justSayNoCount));
             if ( acceptedDeal )
             {
                 this.GameEventLog.PublishPayRentEvent(
@@ -2346,9 +2362,11 @@ namespace GameClient
                             // Update the rent number.
                             this.NumberOfRentees++;
 
-                            PlayJustSayNo(justSayNo);
-                            this.LastRentRequest.Rentees = new List<Player>() { this.PlayerList.First(player => player.Name == rentResponse.RenteeName) };
-                            ServerUtilities.SendMessage(Client, Datatype.RequestRent, this.LastRentRequest);
+                            int justSayNoCount = rentResponse.JustSayNoCount + 1;
+                            PlayJustSayNo(justSayNo, justSayNoCount);
+                            var rentees = new List<Player>() { this.PlayerList.First(player => player.Name == rentResponse.RenteeName) };
+                            var counterRequest = new ActionData.RentRequest(this.Player.Name, rentees, this.LastRentRequest.RentAmount, justSayNoCount);
+                            ServerUtilities.SendMessage(Client, Datatype.RequestRent, counterRequest);
                         }
                         else
                         {
@@ -2377,6 +2395,7 @@ namespace GameClient
         private void ProcessTheftRequest( Object request )
         {
             ActionData.TheftRequest theftRequest = (ActionData.TheftRequest)request;
+            int justSayNoCount = theftRequest.JustSayNoCount;
 
             string message = theftRequest.ThiefName + " has played a " + ((TheftType)theftRequest.ActionID).ToString() + " against you.";
 
@@ -2409,13 +2428,14 @@ namespace GameClient
 
             // Display the message box to the victim.
             Card justSayNo = this.Player.CardsInHand.FirstOrDefault(card => 2 == card.ActionID);
-            ClientUtilities.PlaySound(ClientResourceList.UriPathActionDing);
+            PlayActionDing(justSayNoCount);
             bool playerWantsToUseJustSayNo = this.AskPlayerAboutJustSayNo("Theft Request", message, playerHasJustSayNo: null != justSayNo);
 
             if ( playerWantsToUseJustSayNo )
             {
                 // Remove the Just Say No from the victim's hand.
-                PlayJustSayNo(justSayNo);
+                justSayNoCount++;
+                PlayJustSayNo(justSayNo, justSayNoCount);
             }
             else
             {
@@ -2436,7 +2456,7 @@ namespace GameClient
             ServerUtilities.SendMessage(Client, Datatype.UpdatePlayer, this.Player);
 
             // Send the theft reply to the thief.
-            ServerUtilities.SendMessage(Client, Datatype.ReplyToTheft, new ActionData.TheftResponse(theftRequest.ThiefName, this.Player.Name, !playerWantsToUseJustSayNo));
+            ServerUtilities.SendMessage(Client, Datatype.ReplyToTheft, new ActionData.TheftResponse(theftRequest.ThiefName, this.Player.Name, !playerWantsToUseJustSayNo, justSayNoCount));
         }
 
         private void ProcessTheftResponse( Object response )
@@ -2480,7 +2500,9 @@ namespace GameClient
                 bool playerWantsToUseJustSayNo = this.AskPlayerAboutJustSayNo("Deal Rejected", message, playerHasJustSayNo: null != justSayNo);
                 if ( playerWantsToUseJustSayNo )
                 {
-                    PlayJustSayNo(justSayNo);
+                    int justSayNoCount = theftResponse.JustSayNoCount + 1;
+                    PlayJustSayNo(justSayNo, justSayNoCount);
+                    this.LastTheftRequest.JustSayNoCount = justSayNoCount;
                     ServerUtilities.SendMessage(Client, Datatype.RequestTheft, this.LastTheftRequest);
 
                     // Display a wait message until the victim has responded to the request.
@@ -2497,11 +2519,21 @@ namespace GameClient
 
         #region Sound
 
-        private void SendPlaySoundRequestForCard( Card card )
+        private static void PlayActionDing( int justSayNoCount )
         {
-            if ( card.CardSoundUriPath != GameObjectsResourceList.UriPathEmpty )
+            // Only play the action ding the first time a request is received.
+            // Skip it if the dialog reappears after a Just Say No so the ding doesn't interrupt that sound.
+            if ( justSayNoCount == 0 )
             {
-                ServerUtilities.SendMessage(this.Client, Datatype.PlaySound, new PlaySoundRequest(card.CardSoundUriPath));
+                ClientUtilities.PlaySound(ClientResourceList.UriPathActionDing);
+            }
+        }
+
+        private void SendPlaySoundRequest( string uriPath )
+        {
+            if ( uriPath != GameObjectsResourceList.UriPathEmpty )
+            {
+                ServerUtilities.SendMessage(this.Client, Datatype.PlaySound, new PlaySoundRequest(uriPath));
             }
         }
 

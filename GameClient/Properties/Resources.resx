@@ -213,4 +213,10 @@
   <data name="BellImagePath" xml:space="preserve">
     <value>BellDrawingImage</value>
   </data>
+  <data name="UriPathJustSayNoCounter" xml:space="preserve">
+    <value>pack://application:,,,/GameObjects;component/Audio/JustSayNoCounter.wav</value>
+  </data>
+  <data name="UriPathJustSayNoCounterCounter" xml:space="preserve">
+    <value>pack://application:,,,/GameObjects;component/Audio/JustSayNoCounterCounter.wav</value>
+  </data>
 </root>

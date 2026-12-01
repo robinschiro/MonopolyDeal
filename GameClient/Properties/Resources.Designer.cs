@@ -313,6 +313,24 @@ namespace GameClient.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to pack://application:,,,/GameObjects;component/Audio/JustSayNoCounter.wav.
+        /// </summary>
+        public static string UriPathJustSayNoCounter {
+            get {
+                return ResourceManager.GetString("UriPathJustSayNoCounter", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to pack://application:,,,/GameObjects;component/Audio/JustSayNoCounterCounter.wav.
+        /// </summary>
+        public static string UriPathJustSayNoCounterCounter {
+            get {
+                return ResourceManager.GetString("UriPathJustSayNoCounterCounter", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to pack://application:,,,/GameObjects;component/Audio/MoneyDing.wav.
         /// </summary>
         public static string UriPathMoneyDing {

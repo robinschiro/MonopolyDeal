@@ -7,19 +7,19 @@ namespace GameObjects
 {
     public class ActionData
     {
-        // The request should contain the name of the player collecting the rent, the list of players who must pay the rent,
-        // the amount of the rent, and a bool that states whether the rent is doubled.
         public class RentRequest
         {
             public string RenterName;
             public List<Player> Rentees;
             public int RentAmount;
+            public int JustSayNoCount;
 
-            public RentRequest( string renterName, List<Player> rentees, int rentAmount)
+            public RentRequest( string renterName, List<Player> rentees, int rentAmount, int justSayNoCount = 0 )
             {
                 this.RenterName = renterName;
                 this.Rentees = rentees;
                 this.RentAmount = rentAmount;
+                this.JustSayNoCount = justSayNoCount;
             }
         }
 
@@ -30,13 +30,15 @@ namespace GameObjects
             public string RenteeName;
             public List<Card> AssetsGiven;
             public bool AcceptedDeal;
+            public int JustSayNoCount;
 
-            public RentResponse( string renterName, string renteeName, List<Card> assetsGiven, bool acceptedDeal )
+            public RentResponse( string renterName, string renteeName, List<Card> assetsGiven, bool acceptedDeal, int justSayNoCount )
             {
                 this.RenterName = renterName;
                 this.RenteeName = renteeName;
                 this.AssetsGiven = assetsGiven;
                 this.AcceptedDeal = acceptedDeal;
+                this.JustSayNoCount = justSayNoCount;
             }
         }
 
@@ -49,14 +51,16 @@ namespace GameObjects
             public int ActionID;
             public Card PropertyToGive;
             public List<Card> PropertiesToTake;
+            public int JustSayNoCount;
 
-            public TheftRequest( string thiefName, string victimName, int actionID, Card propertyToGive, List<Card> propertyToTake )
+            public TheftRequest( string thiefName, string victimName, int actionID, Card propertyToGive, List<Card> propertyToTake, int justSayNoCount = 0 )
             {
                 this.ThiefName = thiefName;
                 this.VictimName = victimName;
                 this.ActionID = actionID;
                 this.PropertyToGive = propertyToGive;
                 this.PropertiesToTake = propertyToTake;
+                this.JustSayNoCount = justSayNoCount;
             }
         }
 
@@ -67,12 +71,14 @@ namespace GameObjects
             public string ThiefName;
             public string VictimName;
             public bool AcceptedDeal;
+            public int JustSayNoCount;
 
-            public TheftResponse( string thiefName, string victimName, bool acceptedDeal )
+            public TheftResponse( string thiefName, string victimName, bool acceptedDeal, int justSayNoCount )
             {
                 this.ThiefName = thiefName;
                 this.VictimName = victimName;
                 this.AcceptedDeal = acceptedDeal;
+                this.JustSayNoCount = justSayNoCount;
             }
         }
     }

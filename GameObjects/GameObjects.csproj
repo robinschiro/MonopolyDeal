@@ -96,6 +96,8 @@
     <Resource Include="Audio\ForcedDeal.wav" />
     <Resource Include="Audio\ItsMyBirthday.wav" />
     <Resource Include="Audio\JustSayNo.wav" />
+    <Resource Include="Audio\JustSayNoCounter.wav" />
+    <Resource Include="Audio\JustSayNoCounterCounter.wav" />
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="Properties\Resources.resx">
