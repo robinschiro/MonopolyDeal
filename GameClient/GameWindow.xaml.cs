@@ -2508,7 +2508,6 @@ namespace GameClient
                     // Display a wait message until the victim has responded to the request.
                     WaitMessage = new MessageDialog(this, ClientResourceList.PleaseWaitWindowTitle, "Waiting for victim to respond...");
                     WaitMessage.ShowDialog();
-                    return;
                 }
             }
 
