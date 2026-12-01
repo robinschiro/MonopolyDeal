@@ -204,8 +204,9 @@ namespace GameServer
             string renterName = inc.ReadString();
             List<Player> rentees = ReadPlayerList(inc);
             int rentAmount = Convert.ToInt32(inc.ReadString());
+            int justSayNoCount = inc.ReadInt32();
 
-            return new ActionData.RentRequest(renterName, rentees, rentAmount);
+            return new ActionData.RentRequest(renterName, rentees, rentAmount, justSayNoCount);
         }
 
         // Parse the information from the rent response.
@@ -215,8 +216,9 @@ namespace GameServer
             string renteeName = inc.ReadString();
             List<Card> assetsGiven = ReadCards(inc);
             bool acceptedDeal = inc.ReadBoolean();
+            int justSayNoCount = inc.ReadInt32();
 
-            return new ActionData.RentResponse(renterName, renteeName, assetsGiven, acceptedDeal);
+            return new ActionData.RentResponse(renterName, renteeName, assetsGiven, acceptedDeal, justSayNoCount);
         }
 
         // Parse the information from the theft request.
@@ -227,8 +229,9 @@ namespace GameServer
             string actionID = inc.ReadString();
             Card propertyToGive = ReadCards(inc)[0];
             List<Card> propertiesToTake = ReadCards(inc);
+            int justSayNoCount = inc.ReadInt32();
 
-            return new ActionData.TheftRequest(thiefName, victimName, Convert.ToInt32(actionID), propertyToGive, propertiesToTake);
+            return new ActionData.TheftRequest(thiefName, victimName, Convert.ToInt32(actionID), propertyToGive, propertiesToTake, justSayNoCount);
         }
 
         // Parse the information from the theft response.
@@ -237,8 +240,9 @@ namespace GameServer
             string thiefName = inc.ReadString();
             string victimName = inc.ReadString();
             bool answer = inc.ReadBoolean();
+            int justSayNoCount = inc.ReadInt32();
 
-            return new ActionData.TheftResponse(thiefName, victimName, answer);
+            return new ActionData.TheftResponse(thiefName, victimName, answer, justSayNoCount);
         }
 
         public static PlaySoundRequest ReadPlaySoundRequest( NetIncomingMessage inc )
@@ -293,6 +297,7 @@ namespace GameServer
             outmsg.Write(request.RenterName);
             WritePlayerList(outmsg, request.Rentees);
             outmsg.Write(request.RentAmount.ToString());
+            outmsg.Write(request.JustSayNoCount);
         }
 
         // Write a rent response. 
@@ -302,6 +307,7 @@ namespace GameServer
             outmsg.Write(request.RenteeName);
             WriteCards(outmsg, request.AssetsGiven);
             outmsg.Write(request.AcceptedDeal);
+            outmsg.Write(request.JustSayNoCount);
         }
 
         // Write a theft request. 
@@ -312,6 +318,7 @@ namespace GameServer
             outmsg.Write(request.ActionID.ToString());
             WriteCards(outmsg, new List<Card>() { request.PropertyToGive });
             WriteCards(outmsg, request.PropertiesToTake);
+            outmsg.Write(request.JustSayNoCount);
         }
 
         // Write a theft response. 
@@ -320,6 +327,7 @@ namespace GameServer
             outmsg.Write(request.ThiefName);
             outmsg.Write(request.VictimName);
             outmsg.Write(request.AcceptedDeal);
+            outmsg.Write(request.JustSayNoCount);
         }
 
         public static void WritePlayer( NetOutgoingMessage outmsg, Player player )
